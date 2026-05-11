@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diseñador de cursos – Modelo CENVIT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f4ef;--surface:#ffffff;--surface-2:#f2efe8;--text:#1f2937;--muted:#6b7280;
+      --primary:#0f766e;--primary-2:#134e4a;--border:#d6d3d1;
+      --shadow:0 12px 32px rgba(15,23,42,.08);--radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%}
+    body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text)}
+    .app{max-width:1100px;margin:0 auto;padding:16px 10px 40px}
+    h1,h2,h3{margin:0 0 10px}
+    h1{font-size:26px}
+    h2{font-size:20px}
+    h3{font-size:16px}
+    p{margin:0 0 12px;color:var(--muted);line-height:1.5}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:0 2px 10px rgba(15,23,42,.03);margin-bottom:16px}
+    .hero{background:linear-gradient(135deg,#0f766e,#134e4a);color:white;border-radius:24px;padding:20px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+    .hero p{color:rgba(255,255,255,.9)}
+    .small{font-size:12px;color:var(--muted)}
+    .field{display:grid;gap:6px;margin-bottom:12px}
+    label{font-size:13px;font-weight:700;color:#374151}
+    input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:12px;background:white;font:inherit;color:var(--text)}
+    textarea{min-height:70px;resize:vertical}
+    .grid{display:grid;gap:16px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+    .step-pill{flex:1 1 auto;min-width:120px;border-radius:999px;padding:6px 10px;border:1px solid var(--border);font-size:12px;display:flex;align-items:center;gap:6px}
+    .step-pill span{font-weight:700;font-size:11px;width:18px;height:18px;border-radius:999px;display:grid;place-items:center;background:#e5e7eb}
+    .step-pill.active{border-color:var(--primary);background:#ecfdf5}
+    .step-pill.active span{background:var(--primary);color:white}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .btn{border:none;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:14px}
+    .btn.primary{background:var(--primary);color:#fff}
+    .btn.secondary{background:#fff;border:1px solid var(--border)}
+    .btn.ghost{background:#eef2f7;color:#111827;border:none}
+    .hidden{display:none}
+    .kpi-row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+    .kpi{flex:1 1 150px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px}
+    .kpi strong{display:block;font-size:18px;margin-bottom:4px}
+    .table{width:100%;border-collapse:collapse;font-size:13px}
+    .table th,.table td{border-bottom:1px solid #ece7df;padding:7px 6px;text-align:left;vertical-align:top}
+    .table th{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.04em}
+    .module-block{border:1px solid var(--border);border-radius:18px;padding:12px 12px 8px;background:#fff;margin-bottom:10px}
+    .slide-list{display:grid;gap:5px;margin-top:6px}
+    .slide-item{padding:7px 9px;background:#faf8f4;border:1px solid #ebe6dc;border-radius:10px;font-size:12px}
+    .badge{display:inline-block;padding:3px 7px;border-radius:999px;font-size:11px}
+    .badge.ok{background:#dcfce7;color:#166534}
+    .badge.warn{background:#fef3c7;color:#92400e}
+    @media (max-width: 800px){
+      .grid-2{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="hero">
+    <h1>Diseñador de cursos de capacitación continua – Modelo CENVIT</h1>
+    <p>Asistente paso a paso para crear un curso asincrónico de 60 horas, con 4 módulos, 3 recursos por módulo y 12 diapositivas por módulo. Primero educación, luego IA.</p>
+  </div>
+
+  <!-- barra de pasos -->
+  <div class="steps">
+    <div class="step-pill" data-step-pill="1"><span>1</span>Mini‑encuesta docente</div>
+    <div class="step-pill" data-step-pill="2"><span>2</span>Datos del curso</div>
+    <div class="step-pill" data-step-pill="3"><span>3</span>Matriz de 3 temas</div>
+    <div class="step-pill" data-step-pill="4"><span>4</span>Estructura</div>
+    <div class="step-pill" data-step-pill="5"><span>5</span>Ficha final</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi"><strong id="kTema">—</strong><span>Tema principal</span></div>
+    <div class="kpi"><strong>4</strong><span>Módulos</span></div>
+    <div class="kpi"><strong>12</strong><span>Diapositivas por módulo</span></div>
+  </div>
+
+  <!-- Paso 1 -->
+  <section class="card" id="step-1">
+    <h2>Paso 1. Mini‑encuesta docente</h2>
+    <p>Estas preguntas ayudan a asegurar que el curso se base en tu experiencia real.</p>
+    <div class="grid grid-2">
+      <div>
+        <div class="field">
+          <label>Área profesional y rol actual</label>
+          <textarea id="areaProfesional" placeholder="Ej.: Psicólogo laboral, consultor en clima laboral y bienestar organizacional."></textarea>
+        </div>
+        <div class="field">
+          <label>Actividades o procesos que dominas (máx. 3)</label>
+          <textarea id="procesosClave" placeholder="Ej.: medición de clima laboral; diseño de planes de acción; mediación de conflictos."></textarea>
+        </div>
+      </div>
+      <div>
+        <div class="field">
+          <label>Evidencias de experiencia</label>
+          <textarea id="evidencias" placeholder="Ej.: curso de clima laboral en México; trabajo en Dirección de Bienestar; mediador de conflictos; tesis en clima laboral."></textarea>
+        </div>
+        <div class="field">
+          <label>Sector principal</label>
+          <select id="sector">
+            <option>Talento humano / RRHH</option>
+            <option>Salud</option>
+            <option>Educación</option>
+            <option>Administración / Finanzas</option>
+            <option>Otro</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" id="demoBtn">Cargar ejemplo (Clima laboral)</button>
+      <button class="btn primary" id="next-1">Siguiente paso</button>
+    </div>
+  </section>
+
+  <!-- Paso 2 -->
+  <section class="card hidden" id="step-2">
+    <h2>Paso 2. Datos del curso</h2>
+    <p>Describe la necesidad del curso y el resultado que esperas lograr.</p>
+    <div class="grid grid-2">
+      <div>
+        <div class="field">
+          <label>Idea de tema técnico</label>
+          <input id="tema" placeholder="Ej.: Clima laboral">
+        </div>
+        <div class="field">
+          <label>Perfil del participante</label>
+          <textarea id="perfil" placeholder="Ej.: jefes de área, responsables de talento humano y líderes de equipo."></textarea>
+        </div>
+      </div>
+      <div>
+        <div class="field">
+          <label>Problema o necesidad que resuelve</label>
+          <textarea id="problema" placeholder="Ej.: rotación alta, conflictos internos, bajo compromiso."></textarea>
+        </div>
+        <div class="field">
+          <label>Resultado final esperado</label>
+          <textarea id="resultadoEsperado" placeholder="Ej.: diseñar e implementar un plan básico de evaluación y mejora del clima laboral."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Tipo de evaluación final</label>
+      <select id="evaluacionFinal">
+        <option>Proyecto integrador aplicado</option>
+        <option>Caso práctico final</option>
+        <option>Cuestionario final</option>
+        <option>Portafolio de evidencias</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" id="prev-2">Atrás</button>
+      <button class="btn primary" id="next-2">Siguiente paso</button>
+    </div>
+  </section>
+
+  <!-- Paso 3 -->
+  <section class="card hidden" id="step-3">
+    <h2>Paso 3. Matriz de 3 temas y títulos sugeridos</h2>
+    <p>La herramienta propone 3 temas y 3 títulos comerciales a partir de tus respuestas. Puedes ajustarlos.</p>
+    <div class="grid grid-2">
+      <div>
+        <div class="field">
+          <label>Tema 1</label>
+          <input id="tema1">
+        </div>
+        <div class="field">
+          <label>Tema 2</label>
+          <input id="tema2">
+        </div>
+        <div class="field">
+          <label>Tema 3</label>
+          <input id="tema3">
+        </div>
+        <div class="field">
+          <label>Criterio para elegir el tema</label>
+          <textarea id="criterio" placeholder="Ej.: mayor impacto, mayor experiencia propia y facilidad para 4 módulos."></textarea>
+        </div>
+      </div>
+      <div>
+        <div class="field">
+          <label>Título comercial 1</label>
+          <input id="titulo1">
+        </div>
+        <div class="field">
+          <label>Título comercial 2</label>
+          <input id="titulo2">
+        </div>
+        <div class="field">
+          <label>Título comercial 3</label>
+          <input id="titulo3">
+        </div>
+        <div class="field">
+          <label>Título elegido para el curso</label>
+          <input id="tituloElegido">
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn secondary" id="prev-3">Atrás</button>
+      <button class="btn primary" id="next-3">Generar estructura</button>
+    </div>
+  </section>
+
+  <!-- Paso 4 -->
+  <section class="card hidden" id="step-4">
+    <h2>Paso 4. Estructura automática del curso</h2>
+    <p>Se generan objetivos, módulos, recursos y guion de diapositivas.</p>
+    <div id="estructuraOutput" class="small">Aún no se ha generado la estructura.</div>
+    <div class="actions">
+      <button class="btn secondary" id="prev-4">Atrás</button>
+      <button class="btn primary" id="next-4">Ver ficha final</button>
+    </div>
+  </section>
+
+  <!-- Paso 5 -->
+  <section class="card hidden" id="step-5">
+    <h2>Paso 5. Ficha final del curso</h2>
+    <p>Ficha consolidada lista para copiar o imprimir.</p>
+    <div class="actions">
+      <button class="btn secondary" id="prev-5">Atrás</button>
+      <button class="btn primary" id="copyBtn">Copiar ficha en texto</button>
+      <button class="btn ghost" onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+    <div id="finalOutput" class="card" style="background:#faf8f4;margin-top:10px;"></div>
+  </section>
+</div>
+
+<script>
+const byId = id => document.getElementById(id);
+let currentStep = 1;
+
+function goStep(n){
+  currentStep = n;
+  for(let i=1;i<=5;i++){
+    byId('step-'+i).classList.toggle('hidden', i!==n);
+    document.querySelector('[data-step-pill="'+i+'"]').classList.toggle('active', i===n);
+  }
+}
+
+function sugerirTemasYTitulos(){
+  const sector = byId('sector').value || '';
+  const temaBase = (byId('tema').value || '').trim();
+  const temaInferido = temaBase || 'Clima laboral';
+  // Tres temas sugeridos (simple, sin IA real)
+  byId('tema1').value = temaInferido;
+  if(sector.includes('Salud')){
+    byId('tema2').value = 'Seguridad del paciente';
+    byId('tema3').value = 'Gestión de casos clínicos';
+  }else if(sector.includes('Educación')){
+    byId('tema2').value = 'Planificación de clases efectivas';
+    byId('tema3').value = 'Evaluación formativa en el aula';
+  }else if(sector.includes('Finanzas') || sector.includes('Administración')){
+    byId('tema2').value = 'Gestión de indicadores financieros';
+    byId('tema3').value = 'Control interno básico';
+  }else{
+    byId('tema2').value = 'Liderazgo y comunicación interna';
+    byId('tema3').value = 'Bienestar y mediación de conflictos';
+  }
+  // Títulos comerciales simples para temaInferido
+  const base = temaInferido.charAt(0).toUpperCase()+temaInferido.slice(1);
+  byId('titulo1').value = 'Cómo aplicar ' + temaInferido.toLowerCase() + ' en tu organización';
+  byId('titulo2').value = 'Gestión estratégica de ' + temaInferido.toLowerCase();
+  byId('titulo3').value = base + ' aplicado: herramientas prácticas';
+  byId('tituloElegido').value = byId('titulo2').value;
+  byId('kTema').textContent = temaInferido;
+}
+
+function slideTemplate(moduleTitle, topic){
+  const t = topic || 'el tema del módulo';
+  return [
+    `Portada del módulo: ${moduleTitle}`,
+    `Objetivo específico del módulo enfocado en ${t}`,
+    `Definición y marco básico de ${t}`,
+    `Factores o componentes clave de ${t}`,
+    `Ejemplos o situaciones típicas relacionadas con ${t}`,
+    `Herramientas o métodos principales vinculados con ${t}`,
+    `Caso aplicado sobre ${t}`,
+    `Análisis guiado del caso`,
+    `Buenas prácticas para aplicar ${t} en el trabajo`,
+    `Indicadores o evidencias de resultados en ${t}`,
+    `Síntesis del módulo`,
+    'Puente al siguiente módulo y a la evaluación final'
+  ];
+}
+
+function moduleTitles(topic){
+  return [
+    `Fundamentos de ${topic}`,
+    `Herramientas y procesos de ${topic}`,
+    `Aplicación práctica de ${topic}`,
+    `Integración y mejora continua en ${topic}`
+  ];
+}
+
+function specificObjectives(topic){
+  const t = topic.toLowerCase();
+  return [
+    `Comprender los conceptos básicos y la relevancia de ${t} en el contexto laboral.`,
+    `Aplicar herramientas y procesos vinculados con ${t} en situaciones reales o simuladas.`,
+    `Analizar casos y situaciones relacionadas con ${t} para tomar decisiones pertinentes.`,
+    `Diseñar un producto final integrador que evidencie la aplicación de ${t} en su organización.`
+  ];
+}
+
+function generalObjective(topic, resultado){
+  const t = topic.toLowerCase();
+  const base = (resultado && resultado.trim())
+    ? resultado.trim()
+    : `diseñar e implementar un plan básico de ${t}`;
+  return `Diseñar y desarrollar un curso asincrónico de 60 horas que permita al participante ${base}, integrando fundamentos, herramientas, aplicación práctica y evaluación de resultados en ${t}.`;
+}
+
+function recursosPorModulo(modNombre, topic, sector){
+  const t = topic.toLowerCase();
+  const s = sector || '';
+  const base = [];
+  if(s.includes('Salud')){
+    base.push(`Cuaderno de trabajo de ${modNombre} (casos clínicos sobre ${t}).`);
+    base.push(`Guía de protocolo o ruta de actuación para ${t}.`);
+    base.push(`Plantilla de registro y checklist de seguridad relacionados con ${t}.`);
+  }else if(s.includes('Educación')){
+    base.push(`Cuaderno de trabajo para planificar actividades de ${t}.`);
+    base.push(`Rúbrica o matriz de evaluación asociada a ${t}.`);
+    base.push(`Plantilla de planificación de sesión formativa sobre ${t}.`);
+  }else if(s.includes('Talento humano') || s.includes('RRHH')){
+    base.push(`Cuaderno de trabajo del módulo sobre ${t}.`);
+    base.push(`Plantilla de medición o diagnóstico vinculada a ${t}.`);
+    base.push(`Plantilla de plan de acción o seguimiento para ${t}.`);
+  }else{
+    base.push(`Guía de estudio del módulo sobre ${t}.`);
+    base.push(`Plantilla de análisis o diagnóstico vinculada a ${t}.`);
+    base.push(`Caso o ejercicio aplicado sobre ${t}.`);
+  }
+  return base;
+}
+
+function buildModules(topic, sector){
+  return moduleTitles(topic).map((title, i)=>({
+    numero: i+1,
+    titulo: title,
+    objetivo: `Desarrollar capacidades específicas para ${title.toLowerCase()}, combinando comprensión, análisis y aplicación práctica.`,
+    contenidos: [
+      `Marco conceptual vinculado con ${title.toLowerCase()}.`,
+      `Herramientas, ejemplos y casos sobre ${topic.toLowerCase()}.`,
+      `Producto o evidencia esperada al cierre del módulo.`
+    ],
+    recursos: recursosPorModulo(title, topic, sector),
+    slides: slideTemplate(title, topic)
+  }));
+}
+
+function buildCourse(){
+  const sector   = byId('sector').value || '';
+  const tema1    = (byId('tema1').value || '').trim();
+  const temaBase = (byId('tema').value || '').trim();
+  const topic    = tema1 || temaBase || 'tema aún por definir';
+  const titulo   = (byId('tituloElegido').value || topic);
+  const perfil   = byId('perfil').value || '';
+  const problema = byId('problema').value || '';
+  const resultadoEsperado = byId('resultadoEsperado').value || '';
+  const evaluacionFinal   = byId('evaluacionFinal').value || '';
+  const areaProfesional = byId('areaProfesional').value || '';
+  const procesosClave   = byId('procesosClave').value || '';
+  const evidencias      = byId('evidencias').value || '';
+  const criterio        = byId('criterio').value || '';
+
+  byId('kTema').textContent = topic;
+
+  const og = generalObjective(topic, resultadoEsperado);
+  const oe = specificObjectives(topic);
+  const modules = buildModules(topic, sector);
+
+  // Estructura (Paso 4)
+  const estructuraHtml = modules.map(m=>`
+    <div class="module-block">
+      <h3>Módulo ${m.numero}. ${m.titulo}</h3>
+      <p><strong>Objetivo:</strong> ${m.objetivo}</p>
+      <p><strong>Contenidos:</strong> ${m.contenidos.join(' | ')}</p>
+      <p><strong>Recursos sugeridos:</strong></p>
+      <ul>${m.recursos.map(r=>`<li>${r}</li>`).join('')}</ul>
+      <div class="slide-list">
+        ${m.slides.map((s,idx)=>`<div class="slide-item"><strong>D${idx+1}:</strong> ${s}</div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+  byId('estructuraOutput').innerHTML = estructuraHtml;
+
+  function badge(t){
+    if(!t) return '<span class="badge warn">sin tema</span>';
+    return '<span class="badge ok">coherente (revisar con criterio docente)</span>';
+  }
+
+  // Ficha final (Paso 5)
+  const finalHtml = `
+    <h3>Ficha maestra del curso</h3>
+    <table class="table">
+      <tr><th>Campo</th><th>Detalle</th></tr>
+      <tr><td>Título del curso</td><td>${titulo}</td></tr>
+      <tr><td>Tema principal</td><td>${topic} ${badge(topic)}</td></tr>
+      <tr><td>Área profesional del docente</td><td>${areaProfesional || 'No especificado'}</td></tr>
+      <tr><td>Procesos que domina</td><td>${procesosClave || 'No especificado'}</td></tr>
+      <tr><td>Evidencias de experiencia</td><td>${evidencias || 'No especificado'}</td></tr>
+      <tr><td>Perfil del participante</td><td>${perfil || 'No especificado'}</td></tr>
+      <tr><td>Problema / necesidad que resuelve</td><td>${problema || 'No especificado'}</td></tr>
+      <tr><td>Resultado final esperado</td><td>${resultadoEsperado || 'No especificado'}</td></tr>
+      <tr><td>Tipo de evaluación final</td><td>${evaluacionFinal || 'No especificado'}</td></tr>
+      <tr><td>Criterio para elegir el tema</td><td>${criterio || 'No especificado'}</td></tr>
+    </table>
+
+    <h3>Objetivo general</h3>
+    <p>${og}</p>
+
+    <h3>Objetivos específicos</h3>
+    <ul>${oe.map(x=>`<li>${x}</li>`).join('')}</ul>
+
+    <h3>Matriz de 3 temas</h3>
+    <table class="table">
+      <tr><th>Tema</th><th>Rol sugerido</th></tr>
+      <tr><td>${byId('tema1').value || '—'}</td><td>${badge(byId('tema1').value)}</td></tr>
+      <tr><td>${byId('tema2').value || '—'}</td><td>${badge(byId('tema2').value)}</td></tr>
+      <tr><td>${byId('tema3').value || '—'}</td><td>${badge(byId('tema3').value)}</td></tr>
+    </table>
+
+    <h3>Estructura del curso</h3>
+    ${modules.map(m=>`
+      <div class="module-block">
+        <h4>Módulo ${m.numero}. ${m.titulo}</h4>
+        <p><strong>Objetivo específico:</strong> ${m.objetivo}</p>
+        <p><strong>Contenidos:</strong> ${m.contenidos.join(' ')}</p>
+        <p><strong>Recursos sugeridos:</strong></p>
+        <ul>${m.recursos.map(r=>`<li>${r}</li>`).join('')}</ul>
+        <p><strong>Guion de 12 diapositivas:</strong></p>
+        <ol>${m.slides.map(s=>`<li>${s}</li>`).join('')}</ol>
+      </div>
+    `).join('')}
+
+    <h3>Evaluación integradora final</h3>
+    <p>El participante elaborará un <strong>${evaluacionFinal || 'producto final'}</strong> aplicando los conceptos, herramientas y recursos de los cuatro módulos a su realidad laboral.</p>
+  `;
+  byId('finalOutput').innerHTML = finalHtml;
+
+  return finalHtml.replace(/<[^>]*>/g,'\n').replace(/\n{2,}/g,'\n').trim();
+}
+
+// Navegación
+byId('next-1').onclick = () => {
+  sugerirTemasYTitulos();
+  goStep(2);
+};
+byId('next-2').onclick = () => {
+  sugerirTemasYTitulos();
+  goStep(3);
+};
+byId('next-3').onclick = () => {
+  buildCourse();
+  goStep(4);
+};
+byId('next-4').onclick = () => {
+  buildCourse();
+  goStep(5);
+};
+byId('prev-2').onclick = () => goStep(1);
+byId('prev-3').onclick = () => goStep(2);
+byId('prev-4').onclick = () => goStep(3);
+byId('prev-5').onclick = () => goStep(4);
+
+// Copiar ficha
+byId('copyBtn').onclick = async () => {
+  const txt = buildCourse();
+  try{
+    await navigator.clipboard.writeText(txt);
+    alert('Ficha copiada al portapapeles.');
+  }catch(e){
+    alert('No se pudo copiar automáticamente. Usa Imprimir / PDF.');
+  }
+};
+
+// Demo clima laboral
+function loadDemo(){
+  byId('areaProfesional').value = 'Psicólogo laboral especializado en clima laboral y bienestar organizacional.';
+  byId('procesosClave').value = 'Medición de clima laboral; diseño de planes de acción; mediación de conflictos laborales.';
+  byId('evidencias').value = 'Curso de clima laboral en México; trabajo en la Dirección de Bienestar de la Armada; evaluador de gestión de talento humano; mediador de conflictos; tesis de grado en clima laboral.';
+  byId('sector').value = 'Talento humano / RRHH';
+  byId('tema').value = 'Clima laboral';
+  byId('perfil').value = 'Jefes de área, responsables de talento humano y líderes de equipo de organizaciones públicas y privadas.';
+  byId('problema').value = 'Rotación alta, conflictos recurrentes entre áreas y bajo compromiso de los colaboradores.';
+  byId('resultadoEsperado').value = 'diseñar e implementar un plan básico de evaluación y mejora del clima laboral en su organización.';
+  byId('evaluacionFinal').value = 'Proyecto integrador aplicado';
+  sugerirTemasYTitulos();
+}
+byId('demoBtn').onclick = loadDemo;
+
+// estado inicial
+goStep(1);
+</script>
+</body>
+</html>
